@@ -1,0 +1,74 @@
+{
+  "team": [
+    "Yaye Dienaba SENE",
+    "Juanito TRESOR"
+  ],
+  "alpha": 0.1,
+  "quantile_models": {
+    "quantreg": {
+      "pinball_mean": 2.6252,
+      "crossing_rate_before": 0.0492,
+      "crossing_rate_after": 0.0
+    },
+    "lgbm": {
+      "pinball_mean": 2.187,
+      "crossing_rate_before": 0.076,
+      "crossing_rate_after": 0.0
+    },
+    "third": {
+      "name": "qrf",
+      "pinball_mean": 2.2937,
+      "crossing_rate_before": 0.0,
+      "crossing_rate_after": 0.0
+    }
+  },
+  "intervals": {
+    "naive": {
+      "coverage": 0.935905,
+      "mean_width": 67.869528,
+      "winkler": 108.773274
+    },
+    "split": {
+      "coverage": 0.898763,
+      "mean_width": 30.017564,
+      "winkler": 69.425009
+    },
+    "cqr": {
+      "coverage": 0.898681,
+      "mean_width": 27.553653,
+      "winkler": 47.513489
+    },
+    "mondrian": {
+      "coverage": 0.89864,
+      "mean_width": 27.642435,
+      "winkler": 47.507913,
+      "worst_segment_coverage": 0.886481
+    },
+    "aci": {
+      "coverage": 0.900311,
+      "mean_width": 31.379391,
+      "gamma": 0.005,
+      "rolling_7d_min_coverage": 0.882641
+    }
+  },
+  "agent": {
+    "providers": [
+      "api_model",
+      "ollama_model"
+    ],
+    "tool_selection_accuracy": {
+      "api_model": 0.975,
+      "ollama_model": 0.225
+    },
+    "argument_accuracy": {
+      "api_model": 1.0,
+      "ollama_model": 0.2264
+    },
+    "hallucinated_numbers": 0,
+    "traps_handled": 9
+  },
+  "tests": {
+    "passed": 116,
+    "total": 116
+  }
+}

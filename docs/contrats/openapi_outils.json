@@ -1,0 +1,392 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TransMobil — outils de l'agent",
+    "version": "1.0.0",
+    "description": "Contrat des 7 outils appelés par function calling (rôle B)."
+  },
+  "paths": {
+    "/tools/resolve_stop": {
+      "post": {
+        "operationId": "resolve_stop",
+        "summary": "Trouver l'identifiant d'un arrêt à partir d'un texte libre (nom d'arrêt, quartier, commune).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveStopInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    },
+    "/tools/get_conditions": {
+      "post": {
+        "operationId": "get_conditions",
+        "summary": "Conditions attendues (météo, événement, indice de trafic) à une date et heure données.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetConditionsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    },
+    "/tools/predict_trip": {
+      "post": {
+        "operationId": "predict_trip",
+        "summary": "Durée prévue d'un trajet direct : médiane q50 et intervalle conforme au niveau demandé.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictTripInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    },
+    "/tools/compare_routes": {
+      "post": {
+        "operationId": "compare_routes",
+        "summary": "Comparer 2 à 3 itinéraires (directs ou avec une correspondance), classés par borne haute.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRoutesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    },
+    "/tools/latest_departure": {
+      "post": {
+        "operationId": "latest_departure",
+        "summary": "Heure de départ au plus tard pour arriver à temps avec un risque de retard accepté.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LatestDepartureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    },
+    "/tools/explain_prediction": {
+      "post": {
+        "operationId": "explain_prediction",
+        "summary": "Les 5 facteurs qui pèsent le plus sur la durée médiane d'une prédiction déjà faite.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainPredictionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    },
+    "/tools/report_feedback": {
+      "post": {
+        "operationId": "report_feedback",
+        "summary": "Enregistrer la durée réellement constatée d'un trajet prédit (met à jour l'ACI).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportFeedbackInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Résultat JSON de l'outil"
+          },
+          "422": {
+            "description": "Arguments invalides : détail champ par champ, renvoyé au LLM"
+          },
+          "409": {
+            "description": "Erreur métier (PAST_DATE, UNKNOWN_STOP, NO_DIRECT_LINE…)"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResolveStopInput": {
+        "additionalProperties": false,
+        "description": "Trouver l'identifiant d'un arrêt à partir d'un texte libre (nom d'arrêt, quartier, commune).",
+        "properties": {
+          "query": {
+            "description": "Texte libre tel que dit par l'usager, ex. « Parcelles », « gare Petersen »",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "ResolveStopInput",
+        "type": "object"
+      },
+      "GetConditionsInput": {
+        "additionalProperties": false,
+        "description": "Conditions attendues (météo, événement, indice de trafic) à une date et heure données.",
+        "properties": {
+          "datetime": {
+            "description": "Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+            "title": "Datetime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datetime"
+        ],
+        "title": "GetConditionsInput",
+        "type": "object"
+      },
+      "PredictTripInput": {
+        "additionalProperties": false,
+        "description": "Durée prévue d'un trajet direct : médiane q50 et intervalle conforme au niveau demandé.",
+        "properties": {
+          "origin_stop_id": {
+            "description": "Identifiant de l'arrêt de départ (S001…S120), obtenu via resolve_stop",
+            "pattern": "^S\\d{3}$",
+            "title": "Origin Stop Id",
+            "type": "string"
+          },
+          "destination_stop_id": {
+            "description": "Identifiant de l'arrêt d'arrivée, obtenu via resolve_stop",
+            "pattern": "^S\\d{3}$",
+            "title": "Destination Stop Id",
+            "type": "string"
+          },
+          "departure_time": {
+            "description": "Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+            "title": "Departure Time",
+            "type": "string"
+          },
+          "confidence": {
+            "description": "Niveau de confiance de l'intervalle ; 0.9 par défaut",
+            "enum": [
+              0.5,
+              0.8,
+              0.9,
+              0.95
+            ],
+            "title": "Confidence",
+            "type": "number"
+          }
+        },
+        "required": [
+          "origin_stop_id",
+          "destination_stop_id",
+          "departure_time",
+          "confidence"
+        ],
+        "title": "PredictTripInput",
+        "type": "object"
+      },
+      "CompareRoutesInput": {
+        "additionalProperties": false,
+        "description": "Comparer 2 à 3 itinéraires (directs ou avec une correspondance), classés par borne haute.",
+        "properties": {
+          "origin_stop_id": {
+            "description": "Identifiant de l'arrêt de départ",
+            "pattern": "^S\\d{3}$",
+            "title": "Origin Stop Id",
+            "type": "string"
+          },
+          "destination_stop_id": {
+            "description": "Identifiant de l'arrêt d'arrivée",
+            "pattern": "^S\\d{3}$",
+            "title": "Destination Stop Id",
+            "type": "string"
+          },
+          "departure_time": {
+            "description": "Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+            "title": "Departure Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin_stop_id",
+          "destination_stop_id",
+          "departure_time"
+        ],
+        "title": "CompareRoutesInput",
+        "type": "object"
+      },
+      "LatestDepartureInput": {
+        "additionalProperties": false,
+        "description": "Heure de départ au plus tard pour arriver à temps avec un risque de retard accepté.",
+        "properties": {
+          "origin_stop_id": {
+            "description": "Identifiant de l'arrêt de départ",
+            "pattern": "^S\\d{3}$",
+            "title": "Origin Stop Id",
+            "type": "string"
+          },
+          "destination_stop_id": {
+            "description": "Identifiant de l'arrêt d'arrivée",
+            "pattern": "^S\\d{3}$",
+            "title": "Destination Stop Id",
+            "type": "string"
+          },
+          "arrival_time": {
+            "description": "Heure d'arrivée souhaitée. Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+            "title": "Arrival Time",
+            "type": "string"
+          },
+          "risk": {
+            "description": "Risque de retard accepté : 0.05 (prudent), 0.1 (standard), 0.25 (serré)",
+            "enum": [
+              0.05,
+              0.1,
+              0.25
+            ],
+            "title": "Risk",
+            "type": "number"
+          }
+        },
+        "required": [
+          "origin_stop_id",
+          "destination_stop_id",
+          "arrival_time",
+          "risk"
+        ],
+        "title": "LatestDepartureInput",
+        "type": "object"
+      },
+      "ExplainPredictionInput": {
+        "additionalProperties": false,
+        "description": "Les 5 facteurs qui pèsent le plus sur la durée médiane d'une prédiction déjà faite.",
+        "properties": {
+          "prediction_id": {
+            "description": "Identifiant exact renvoyé par predict_trip ou compare_routes (format P-AAAAMMJJ-XXXXXX)",
+            "pattern": "^P-\\d{8}-[0-9A-F]{6}$",
+            "title": "Prediction Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prediction_id"
+        ],
+        "title": "ExplainPredictionInput",
+        "type": "object"
+      },
+      "ReportFeedbackInput": {
+        "additionalProperties": false,
+        "description": "Enregistrer la durée réellement constatée d'un trajet prédit (met à jour l'ACI).",
+        "properties": {
+          "prediction_id": {
+            "description": "Identifiant renvoyé par predict_trip",
+            "pattern": "^P-\\d{8}-[0-9A-F]{6}$",
+            "title": "Prediction Id",
+            "type": "string"
+          },
+          "actual_duration_min": {
+            "description": "Durée réelle du trajet en minutes",
+            "exclusiveMinimum": 0,
+            "maximum": 300,
+            "title": "Actual Duration Min",
+            "type": "number"
+          }
+        },
+        "required": [
+          "prediction_id",
+          "actual_duration_min"
+        ],
+        "title": "ReportFeedbackInput",
+        "type": "object"
+      }
+    }
+  }
+}

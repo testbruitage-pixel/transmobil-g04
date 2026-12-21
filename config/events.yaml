@@ -1,0 +1,11 @@
+# Agenda des événements utilisés par l'outil get_conditions pour les dates hors calendrier.
+# Valeurs autorisées : marche | match | fete_religieuse (le marché du dimanche est automatique).
+# Dates indicatives, à tenir à jour par l'exploitation.
+events:
+  "2025-10-23": fete_religieuse   # Magal de Touba 2025 (indicatif)
+  "2025-12-25": fete_religieuse
+  "2026-01-01": fete_religieuse
+  "2026-12-13": match             # rencontre au stade Abdoulaye Wade (indicatif)
+  "2026-12-24": fete_religieuse
+  "2026-12-25": fete_religieuse
+  "2027-01-01": fete_religieuse

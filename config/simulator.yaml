@@ -1,0 +1,63 @@
+# Configuration du simulateur et des scénarios de stress — TransMobil SA (G04)
+random_seed: 42
+
+data_paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  trips_clean: "data/processed/transmobil_trips_2025_01_09_clean.parquet"
+  stops_clean: "data/processed/stops_clean.csv"
+  lines_clean: "data/processed/lines_clean.csv"
+  calendar_clean: "data/processed/calendar_2025_01_09_clean.csv"
+
+# Découpage temporel obligatoire (mois)
+temporal_split:
+  train_months: [1, 2, 3, 4, 5, 6, 7]
+  calibration_months: [8]
+  validation_months: [9]
+  test_months: [10, 11, 12]
+
+# Propriétés statistiques du réseau Dakar (référence)
+network_properties:
+  peak_hours_morning: [7, 8, 9]
+  peak_hours_evening: [17, 18, 19]
+  volatility_by_mode:
+    brt: 1.0
+    bus: 1.8
+    minibus: 2.6  # Minibus "Tata" 2 à 3x plus variables que le BRT
+  heavy_tail:
+    incident_probability: 0.015  # 1,5 % de pannes ou déviations
+    min_multiplier: 2.0
+    max_multiplier: 4.0
+  sensor_failure:
+    missing_rate_dry: 0.02
+    missing_rate_rain: 0.25      # Capteurs en panne sous la pluie (MNAR)
+  temporal_drift:
+    start_month: 10
+    affected_lines: ["L03", "L07", "L11"]  # identifiants du jeu de données
+    duration_reduction_factor: 0.80  # -20 % de durée moyenne
+    variance_inflation_factor: 1.35  # +35 % d'écart-type
+
+# 3 scénarios de stress reproductibles (Tâche T05)
+stress_scenarios:
+  pluie_extreme:
+    description: "Forte pluie d'hivernage généralisée sur Dakar avec saturation et pannes capteurs"
+    weather_override: "forte_pluie"  # code canonique du jeu de données
+    duration_multiplier: 1.35
+    variance_multiplier: 1.80
+    traffic_index_missing_rate: 0.40
+    incident_probability: 0.05
+
+  greve_transports:
+    description: "Grève partielle réduisant l'offre bus/BRT et report massif sur les minibus Tata"
+    affected_modes: ["bus", "brt"]
+    duration_multiplier: 1.50
+    variance_multiplier: 2.10
+    traffic_index_override: 0.92
+    incident_probability: 0.04
+
+  panne_majeure_axe:
+    description: "Incident grave / déviation sur les axes principaux en heure de pointe"
+    target_hours: [7, 8, 9, 17, 18, 19]
+    duration_multiplier: 2.30
+    variance_multiplier: 2.50
+    incident_probability: 0.12

@@ -1,0 +1,177 @@
+[
+  {
+    "name": "resolve_stop",
+    "description": "Trouver l'identifiant d'un arrêt à partir d'un texte libre (nom d'arrêt, quartier, commune).",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "Texte libre tel que dit par l'usager, ex. « Parcelles », « gare Petersen »",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_conditions",
+    "description": "Conditions attendues (météo, événement, indice de trafic) à une date et heure données.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "datetime": {
+          "description": "Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+          "type": "string"
+        }
+      },
+      "required": [
+        "datetime"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "predict_trip",
+    "description": "Durée prévue d'un trajet direct : médiane q50 et intervalle conforme au niveau demandé.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "origin_stop_id": {
+          "description": "Identifiant de l'arrêt de départ (S001…S120), obtenu via resolve_stop",
+          "type": "string"
+        },
+        "destination_stop_id": {
+          "description": "Identifiant de l'arrêt d'arrivée, obtenu via resolve_stop",
+          "type": "string"
+        },
+        "departure_time": {
+          "description": "Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+          "type": "string"
+        },
+        "confidence": {
+          "description": "Niveau de confiance de l'intervalle ; 0.9 par défaut",
+          "enum": [
+            0.5,
+            0.8,
+            0.9,
+            0.95
+          ],
+          "type": "number"
+        }
+      },
+      "required": [
+        "origin_stop_id",
+        "destination_stop_id",
+        "departure_time",
+        "confidence"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "compare_routes",
+    "description": "Comparer 2 à 3 itinéraires (directs ou avec une correspondance), classés par borne haute.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "origin_stop_id": {
+          "description": "Identifiant de l'arrêt de départ",
+          "type": "string"
+        },
+        "destination_stop_id": {
+          "description": "Identifiant de l'arrêt d'arrivée",
+          "type": "string"
+        },
+        "departure_time": {
+          "description": "Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin_stop_id",
+        "destination_stop_id",
+        "departure_time"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "latest_departure",
+    "description": "Heure de départ au plus tard pour arriver à temps avec un risque de retard accepté.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "origin_stop_id": {
+          "description": "Identifiant de l'arrêt de départ",
+          "type": "string"
+        },
+        "destination_stop_id": {
+          "description": "Identifiant de l'arrêt d'arrivée",
+          "type": "string"
+        },
+        "arrival_time": {
+          "description": "Heure d'arrivée souhaitée. Date et heure locales (Dakar) au format ISO 8601 AAAA-MM-JJTHH:MM, ex. 2026-12-12T07:30",
+          "type": "string"
+        },
+        "risk": {
+          "description": "Risque de retard accepté : 0.05 (prudent), 0.1 (standard), 0.25 (serré)",
+          "enum": [
+            0.05,
+            0.1,
+            0.25
+          ],
+          "type": "number"
+        }
+      },
+      "required": [
+        "origin_stop_id",
+        "destination_stop_id",
+        "arrival_time",
+        "risk"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "explain_prediction",
+    "description": "Les 5 facteurs qui pèsent le plus sur la durée médiane d'une prédiction déjà faite.",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "prediction_id": {
+          "description": "Identifiant exact renvoyé par predict_trip ou compare_routes (format P-AAAAMMJJ-XXXXXX)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prediction_id"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "report_feedback",
+    "description": "Enregistrer la durée réellement constatée d'un trajet prédit (met à jour l'ACI).",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "prediction_id": {
+          "description": "Identifiant renvoyé par predict_trip",
+          "type": "string"
+        },
+        "actual_duration_min": {
+          "description": "Durée réelle du trajet en minutes",
+          "type": "number"
+        }
+      },
+      "required": [
+        "prediction_id",
+        "actual_duration_min"
+      ],
+      "type": "object"
+    }
+  }
+]

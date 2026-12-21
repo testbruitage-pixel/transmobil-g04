@@ -1,0 +1,50 @@
+# Configuration de la calibration conforme et de l'agent (rôle B — Juanito TRESOR).
+# Toute valeur numérique utilisée dans le rapport provient de ce fichier ou de metrics.json.
+
+alpha: 0.10
+seed: 2026
+
+# Heures de pointe constatées en analyse exploratoire (moyenne et écart-type maximaux)
+peak_hours:
+  morning: [7, 10]     # [début inclus, fin exclue)
+  evening: [17, 20]
+
+mondrian:
+  min_calibration_points: 200     # EF2.3 : regroupement des segments plus petits
+  # Ordre de repli : segment fin -> météo agrégée -> mode × pointe -> mode -> global
+  hierarchy:
+    - [mode, peak, weather]
+    - [mode, peak, rain]
+    - [mode, peak]
+    - [mode]
+    - []
+
+aci:
+  gammas: [0.0, 0.001, 0.005, 0.01, 0.05]   # 0.0 = CQR statique (témoin)
+  selected_gamma: 0.005                       # choix justifié dans docs/rapport_partie_B.md
+  per_segment: true                           # un αt par segment Mondrian
+  score_window_days: 28                       # recalibration glissante quotidienne des scores
+  rolling_window: 7D
+
+# Scénario de dérive appliqué au flux de septembre pour éprouver l'ACI avant l'arrivée
+# du test caché (reprend la dérive annoncée par le cahier des charges : nouvelle ligne BRT).
+drift_stress:
+  start: "2025-09-08"
+  lines: [L03, L07, L11]          # mêmes lignes que config/simulator.yaml (temporal_drift)
+  duration_factor: 0.80           # -20 % de durée moyenne
+  noise_sigma: 0.35               # variance accrue (bruit log-normal multiplicatif)
+  surge_days: ["2025-09-15", "2025-09-16"]   # grand événement religieux (type Magal)
+  surge_factor: 1.45
+
+validity:
+  draws: 100
+  n_calibration: 1000
+
+localized:
+  n_neighbors: 1500
+
+agent:
+  max_tool_rounds: 6
+  max_validation_retries: 2
+  ambiguity_margin: 0.08          # écart de score sous lequel deux arrêts sont jugés ambigus
+  default_confidence: 0.90

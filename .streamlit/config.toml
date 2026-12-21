@@ -1,0 +1,46 @@
+# Thème TransMobil « Teranga Terracotta » : crème, terracotta, sable et brun profond.
+
+[server]
+headless = true
+runOnSave = false
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#C2410C"
+backgroundColor = "#FFFBF5"
+secondaryBackgroundColor = "#F5EFE6"
+textColor = "#291D18"
+linkColor = "#C2410C"
+borderColor = "#E8DCCB"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontWeight = 700
+paddingTop = "1.5rem"
+greenColor = "#3F7D58"
+orangeColor = "#D98E2B"
+redColor = "#B42318"
+blueColor = "#8A5A44"
+grayColor = "#8C7B70"
+chartCategoricalColors = ["#C2410C", "#D98E2B", "#7C2D12", "#8C7B70", "#3F7D58", "#E7B08A"]
+dataframeHeaderBackgroundColor = "#F5EFE6"
+dataframeBorderColor = "#E8DCCB"
+
+[theme.sidebar]
+backgroundColor = "#F5EFE6"
+secondaryBackgroundColor = "#FFFBF5"
+textColor = "#291D18"
+primaryColor = "#C2410C"
+borderColor = "#E8DCCB"
+linkColor = "#C2410C"

@@ -1,0 +1,50 @@
+# docker compose up : API (8000) + tableau de bord (8501), sans GPU.
+# Prérequis : artefacts entraînés dans ./artifacts (make train calibrate) ; sinon l'API calibre
+# au démarrage sur le modèle de référence. Ollama tourne sur l'hôte (modèle local de l'agent).
+services:
+  api:
+    build: .
+    container_name: transmobil-api
+    command: uvicorn transmobil.api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_URL=sqlite:////app/data_store/transmobil.db
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data_store:/app/data_store
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+
+  dashboard:
+    build: .
+    container_name: transmobil-dashboard
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # L'agent du tableau de bord passe par l'API (architecture cible).
+      - TRANSMOBIL_API_URL=http://api:8000
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./logs:/app/logs
+    depends_on:
+      api:
+        condition: service_healthy
